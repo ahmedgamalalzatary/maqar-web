@@ -1,6 +1,8 @@
-import type { ApiErrorBody } from '@mqr/shared';
+import { APP_VERSION_HEADERS, type ApiErrorBody } from '@mqr/shared';
 import Constants from 'expo-constants';
 import { File, UploadType } from 'expo-file-system';
+import { Platform } from 'react-native';
+import { appBuild, blockApp } from '../version/app-update';
 import { mediaUrlFrom, resolveApiUrl } from './api-url';
 
 /** An HTTP error from the API. `status` is 0 when the server could not be reached. */
@@ -48,6 +50,21 @@ function refreshOnce(handlers: AuthHandlers): Promise<boolean> {
     refreshing = undefined;
   });
   return refreshing;
+}
+
+/**
+ * This build's number and platform, on every call, so the API can refuse a build below the lowest
+ * working one (426). A local build has no number and sends only its platform.
+ */
+function versionHeaders(): Record<string, string> {
+  const me = appBuild(Constants.expoConfig, Platform.OS);
+  if (!me) return {};
+  return { [APP_VERSION_HEADERS.platform]: me.platform, ...(me.build !== null && { [APP_VERSION_HEADERS.build]: String(me.build) }) };
+}
+
+/** 426: the API no longer serves this build, so the whole app becomes the update screen. */
+function lockIfRefused(status: number): void {
+  if (status === 426) blockApp();
 }
 
 /** The application deadline for every request, so nothing waits on a stalled connection. */
@@ -100,6 +117,7 @@ async function send(path: string, opts: ApiOptions, token: string | null | undef
   const form = typeof FormData !== 'undefined' && opts.body instanceof FormData;
   if (opts.body !== undefined && !form) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
+  for (const [name, value] of Object.entries(versionHeaders())) headers.set(name, value);
   const bound = boundedSignal(opts);
   try {
     return await fetch(apiBaseUrl() + path, {
@@ -149,6 +167,7 @@ export async function apiFetch<T>(path: string, opts: ApiOptions = {}): Promise<
     }
   }
 
+  lockIfRefused(res.status);
   const text = await res.text();
   if (opts.text && res.ok) return text as T;
   let data: unknown;
@@ -181,7 +200,7 @@ export async function apiUpload<T>(path: string, file: UploadFile, onProgress?: 
         uploadType: UploadType.MULTIPART,
         fieldName: file.field,
         mimeType: file.type,
-        headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        headers: { Accept: 'application/json', ...versionHeaders(), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         sessionType: 'foreground',
         onProgress: ({ bytesSent, totalBytes }) => onProgress?.(totalBytes > 0 ? Math.min(1, bytesSent / totalBytes) : 0),
       });
@@ -197,6 +216,7 @@ export async function apiUpload<T>(path: string, file: UploadFile, onProgress?: 
     else if (await refreshOnce(handlers)) res = await send(handlers.getAccessToken());
     else handlers.onAuthFailure();
   }
+  lockIfRefused(res.status);
   let data: unknown;
   try {
     data = res.body ? JSON.parse(res.body) : undefined;
