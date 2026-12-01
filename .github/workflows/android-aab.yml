@@ -20,6 +20,9 @@ jobs:
     steps:
       - name: Check the release settings
         run: |
+          # The build number is main's commit count: from another branch it could be lower or repeated,
+          # the store refuses the upload, and the version check would compare the wrong numbers.
+          test "$GITHUB_REF" = "refs/heads/main" || { echo "::error::Store builds run from main only (this is $GITHUB_REF)"; exit 1; }
           test -n "$EXPO_PUBLIC_API_URL" || { echo "::error::Set the EXPO_PUBLIC_API_URL repository variable: the app cannot work without it"; exit 1; }
           test -n "$GOOGLE_MAPS_API_KEY" || echo "::warning::No GOOGLE_MAPS_API_KEY secret: this build has no map on the property page"
 
