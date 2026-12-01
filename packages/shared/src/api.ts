@@ -34,6 +34,8 @@ export type ApiErrorBody = {
   statusCode: number;
   message: string | string[];
   error?: string;
+  /** A machine-readable reason, where one exists (`UPGRADE_REQUIRED`). */
+  code?: string;
 };
 
 // ---- Accounts (phase 1) ----

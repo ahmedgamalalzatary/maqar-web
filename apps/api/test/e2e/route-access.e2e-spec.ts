@@ -104,6 +104,7 @@ const EXPECTED: Record<string, string> = {
   'POST /notifications/:id/read': 'signed-in',
 
   'GET /health': 'public',
+  'GET /app/version-policy': 'public',
   'GET /areas': 'public',
   'GET /settings': 'public',
   'POST /auth/sign-up': 'public',

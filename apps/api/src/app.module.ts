@@ -6,6 +6,7 @@ import { type Env, validateEnv } from './core/config/env.js';
 import { DbModule } from './core/db/db.module.js';
 import { MailModule } from './core/mail/mailer.js';
 import { AgentsModule } from './modules/agents/agents.module.js';
+import { AppVersionModule } from './modules/app-version/app-version.module.js';
 import { AreasModule } from './modules/areas/areas.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { ChatModule } from './modules/chat/chat.module.js';
@@ -55,6 +56,7 @@ import { UsersModule } from './modules/users/users.module.js';
     DbModule,
     MailModule,
     HealthModule,
+    AppVersionModule,
     AuthModule,
     UsersModule,
     AreasModule,

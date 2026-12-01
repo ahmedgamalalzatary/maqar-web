@@ -19,3 +19,4 @@ export * from './admin-people.js';
 export * from './admin-activity.js';
 export * from './reports.js';
 export * from './settings.js';
+export * from './app-version.js';
