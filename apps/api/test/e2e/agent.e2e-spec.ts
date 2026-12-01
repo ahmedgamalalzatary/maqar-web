@@ -52,7 +52,10 @@ describe('Sales agent (e2e)', () => {
     await seedAreas(db);
     await seedProperties(db);
     await seedSampleLeads(db);
-    omar = await signInSeeded(app, 'omar@mqr.app');
+    // The sample deals were won 3 days ago, which is last month on a month's first days: the target
+    // counts this month only, so mark them won now.
+    await db.update(leads).set({ wonAt: new Date() }).where(eq(leads.stage, 'won'));
+    omar =await signInSeeded(app, 'omar@mqr.app');
     mariam = await signInSeeded(app, 'mariam@mqr.app');
     omarId = (await db.select({ id: users.id }).from(users).where(eq(users.email, 'omar@mqr.app')))[0]!.id;
     const all = ((await http().get('/v1/properties?limit=50').expect(200)).body as Page<PropertyCard>).items.filter((c) => c.category !== 'stay');
