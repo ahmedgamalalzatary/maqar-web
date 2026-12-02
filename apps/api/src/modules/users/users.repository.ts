@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Prefs } from '@mqr/shared';
-import { and, eq, gt, inArray, isNotNull, isNull, ne, or, type SQL } from 'drizzle-orm';
+import type { AppPlatform, Prefs } from '@mqr/shared';
+import { and, eq, gt, inArray, isNotNull, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import { type Db, InjectDb } from '../../core/db/db.module.js';
 import { type AgentRow, agents } from '../agents/agents.schema.js';
 
@@ -17,6 +17,11 @@ import { clientPrefs, type NewUserRow, type UserRow, users } from './users.schem
 @Injectable()
 export class UsersRepository {
   constructor(@InjectDb() private readonly db: Db) {}
+
+  /** The account's app build, platform and now, for the app versions report; `updated_at` stays as it was. */
+  async recordApp(id: number, build: number, platform: AppPlatform): Promise<void> {
+    await this.db.update(users).set({ appBuild: build, appPlatform: platform, appSeenAt: new Date(), updatedAt: sql`${users.updatedAt}` }).where(eq(users.id, id));
+  }
 
   /** Not deleted, not suspended (phase 22), and not an agent an admin has turned off (phase 18): they lose access at once. */
   private async findActive(where: SQL): Promise<UserRow | undefined> {

@@ -1,4 +1,4 @@
-import { type Lang, type ReportId, type ReportQuery, type ReportResult, reportCsv, reportFileName, type ReportTable } from "@mqr/shared";
+import { type AppVersionsReport, type Lang,type ReportId, type ReportQuery, type ReportResult, reportCsv, reportFileName, type ReportTable } from "@mqr/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useKey } from "./admin";
 import { api } from "./client";
@@ -13,6 +13,12 @@ export function useReport(id: ReportId, q: ReportQuery, enabled = true) {
     placeholderData: (prev) => (prev?.id === id ? prev : undefined),
     enabled,
   });
+}
+
+/** Who is on which app build, against the version policy. */
+export function useAppVersions() {
+  const key = useKey();
+  return useQuery({ queryKey: [...key, "app-versions"], queryFn: ({ signal }) => api.request<AppVersionsReport>("/admin/app-versions", { signal }) });
 }
 
 /** Saves a table as a CSV file the browser downloads. */

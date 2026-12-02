@@ -15,6 +15,7 @@ const VERBS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'ALL', 'OPTIONS', 'HEAD'
  */
 const EXPECTED: Record<string, string> = {
   'GET /admin/agents': 'admin',
+  'GET /admin/app-versions': 'admin',
   'POST /admin/agents': 'admin',
   'PUT /admin/agents/hours': 'admin',
   'POST /admin/agents/days-off': 'admin',

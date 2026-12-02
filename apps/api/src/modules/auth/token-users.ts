@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { AuthUser } from '../../common/decorators/current-user.decorator.js';
 import { UsersRepository } from '../users/users.repository.js';
+import type { UserRow } from '../users/users.schema.js';
 
 /**
  * Who an access token belongs to: the HTTP guard and the chat socket both ask here, so they
@@ -15,6 +16,12 @@ export class TokenUsers {
   ) {}
 
   async userOf(token: string | undefined): Promise<AuthUser | undefined> {
+    const user = await this.accountOf(token);
+    return user ? { id: user.id, role: user.role } : undefined;
+  }
+
+  /** The whole account behind a token, for the HTTP guard (it keeps the account's app build). */
+  async accountOf(token: string | undefined): Promise<UserRow | undefined> {
     if (!token) return undefined;
     const payload = await this.jwt.verifyAsync<{ sub?: unknown; iat?: number; iatMs?: unknown }>(token).catch(() => null);
     const sub = payload?.sub;
@@ -25,6 +32,6 @@ export class TokenUsers {
     // second as the change could not be told apart. An older token without it counts from its second.
     const issued = typeof payload?.iatMs === 'number' ? payload.iatMs : payload?.iat ? payload.iat * 1000 : undefined;
     if (user.credentialsChangedAt && (issued === undefined || issued <= user.credentialsChangedAt.getTime())) return undefined;
-    return { id: user.id, role: user.role };
+    return user;
   }
 }

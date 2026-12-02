@@ -20,3 +20,4 @@ export * from './admin-activity.js';
 export * from './reports.js';
 export * from './settings.js';
 export * from './app-version.js';
+export * from './app-versions-report.js';

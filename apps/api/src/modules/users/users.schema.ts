@@ -1,6 +1,6 @@
-import { type Category, type Feature, LANGS, type PropertyType, ROLES, THEMES } from '@mqr/shared';
+import { APP_PLATFORMS, type Category, type Feature, LANGS, type PropertyType, ROLES, THEMES } from '@mqr/shared';
 import { sql } from 'drizzle-orm';
-import { bigint, boolean, json, mysqlEnum, mysqlTable, timestamp, tinyint, varchar } from 'drizzle-orm/mysql-core';
+import { bigint, boolean, datetime, int, json, mysqlEnum, mysqlTable, timestamp, tinyint, varchar } from 'drizzle-orm/mysql-core';
 
 /** Contract §13. One role per account (§16.1 #9). */
 export const users = mysqlTable('users', {
@@ -26,6 +26,13 @@ export const users = mysqlTable('users', {
   credentialsChangedAt: timestamp('credentials_changed_at', { fsp: 3 }),
   /** Set while an admin has suspended the account (phase 22: clients and admins): refused everywhere at once. */
   suspendedAt: timestamp('suspended_at'),
+  /**
+   * The app build and platform of the account's last signed-in call, and when (UTC), for the app
+   * versions report. Written at most once every 6 hours for the same build.
+   */
+  appBuild: int('app_build', { unsigned: true }),
+  appPlatform: mysqlEnum('app_platform', APP_PLATFORMS),
+  appSeenAt: datetime('app_seen_at'),
 });
 
 export type UserRow = typeof users.$inferSelect;

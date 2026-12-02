@@ -1,7 +1,7 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Building2, CalendarCheck, FileBarChart, KeyRound, Languages, LayoutDashboard, LogOut, MapPin, Menu as MenuIcon, MessagesSquare, Moon, Settings, ShieldUser, Sun, UserCog, Users, UsersRound, X } from "lucide-react";
+import { Building2, CalendarCheck, FileBarChart, KeyRound, Languages, LayoutDashboard, LogOut, MapPin, Menu as MenuIcon, MessagesSquare, Moon, Settings, ShieldUser, Smartphone, Sun, UserCog, Users, UsersRound, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -101,6 +101,7 @@ function Menu({ name }: { name: string }) {
     { href: "/viewings/", label: t("المعاينات", "Viewings"), icon: CalendarCheck, on: path.startsWith("/viewings") },
     { href: "/chats/", label: t("الشاتات", "Chats"), icon: MessagesSquare, on: path.startsWith("/chat") },
     { href: "/reports/", label: t("التقارير", "Reports"), icon: FileBarChart, on: path.startsWith("/report") },
+    { href: "/app-versions/", label: t("إصدارات التطبيق", "App versions"), icon: Smartphone, on: path.startsWith("/app-versions") },
     { href: "/areas/", label: t("المناطق", "Areas"), icon: MapPin, on: path.startsWith("/areas") },
     { href: "/admins/", label: t("الإدارة", "Admins"), icon: ShieldUser, on: path.startsWith("/admins") },
     { href: "/settings/", label: t("إعدادات التطبيق", "App settings"), icon: Settings, on: path.startsWith("/settings") },
